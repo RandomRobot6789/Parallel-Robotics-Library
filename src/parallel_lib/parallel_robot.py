@@ -36,27 +36,31 @@ class ParallelRobot:
             lengths.append(length(end_vector - base_vector))
         return lengths
 
-    def forward_kinematics(self, lengths: list[float]) -> NDArray:
+    def get_jacobian(self, T: NDArray) -> NDArray:
 
-        pos = np.array([0,0,0,0,0,0])
-        if pos[0] > np.max(lengths) or pos[1] > np.max(lengths) or pos[2] > np.max(lengths):
-            print('Error! Point is too far for the joint to reach') 
-        R = ut.rotx(pos[3]) @ ut.roty(pos[4]) @ ut.rotz(pos[5])
-        p = np.array([pos[0],pos[1],pos[2]])
-        T = ut.se3(R,p)
-        test_length = self.inverse_kinematics(T)
-        error = lengths-test_length
-        def jacob(self,pos: list[float]):
-            self.n = len(lengths)
-            Answer = np.zeros([6,self.n])
-            for i in range(self.n):
-                R = ut.rotx(pos[3]) @ ut.roty(pos[4]) @ ut.rotz(pos[5])
-                p = np.array([pos[0],pos[1],pos[2]])
-                z = R[:,3]
-                J_v = z
+        length = self.inverse_kinematics(T)
+        f_x = []
+        jacobian = np.zeros(len(length),)
+        R_i = T[0:3,0:3]
+        t_i = T[0:3,3]
+        for i in range(len(length)):
+            b_i = self.actuators[i][0]
+            p_i = self.actuators[i][1]
+            a_i = t_i+R_i@p_i
+            l_i = a_i-b_i
+            l_T = np.transpose(l_i)
+            f_xi = (l_T @ l_i) - length[i]**2
+            f_x.append[f_xi]
+            jacobian[i,0:3] = f_xi
+            jacobian[i,3:6] = np.cross(R_i @ p_i,f_xi)
+            
+        return jacobian
 
-                
-        return Answer
+    def forward_kinematics(self,lengths: list[float]) -> NDArray:
+        len_des = lengths
+        T = np.zeros(len(len_des))
+        jacobian = self.get_jacobian(T)
+        
         
         """
         T_end = bot.forward_kinematics(lengths)

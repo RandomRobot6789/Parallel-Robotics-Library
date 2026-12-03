@@ -36,7 +36,6 @@ class StewartPlatform(prl.ParallelRobot):
             index = self.n
         assert 0 <= index <= self.n, "Invalid index value!"
         Answer = np.zeros(6,self.n)
-        z_limit = max(length)
         end_cord = [0,0,0,0,0]
         for i in range(index):
             joint_a = joints[i,0]

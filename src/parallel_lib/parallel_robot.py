@@ -38,21 +38,18 @@ class ParallelRobot:
 
     def get_jacobian(self, T: NDArray) -> NDArray:
 
-        length = self.inverse_kinematics(T)
-        f_x = []
-        jacobian = np.zeros(len(length),)
-        R_i = T[0:3,0:3]
-        t_i = T[0:3,3]
-        for i in range(len(length)):
-            b_i = self.actuators[i][0]
-            p_i = self.actuators[i][1]
-            a_i = t_i+R_i@p_i
+        lengths = self.inverse_kinematics(T)
+        jacobian = np.zeros((self.n, self.n))
+        R = T[0:3,0:3]
+        t_i = T[:3,3]
+        for i in range(self.n):
+            b_i = self.actuators[i][0][:3]
+            p_i = self.actuators[i][1][:3]
+            a_i = t_i+R @ p_i
             l_i = a_i-b_i
-            l_T = np.transpose(l_i)
-            f_xi = (l_T @ l_i) - length[i]**2
-            f_x.append[f_xi]
-            jacobian[i,0:3] = f_xi
-            jacobian[i,3:6] = np.cross(R_i @ p_i,f_xi)
+            f_xi = l_i / lengths[i]
+            jacobian[i,:3] = f_xi
+            jacobian[i,3:] = np.cross(R @ p_i, f_xi)
             
         return f_x, jacobian
 

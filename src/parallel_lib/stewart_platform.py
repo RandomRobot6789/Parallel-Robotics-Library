@@ -45,3 +45,13 @@ class StewartPlatform(prl.ParallelRobot):
 
         
 
+    def dynamics_base_frame(self, pose, applied_wrench = 0, acceleration = 0, angular_acceleration = 0, gravity = np.array([0, 0, -9.81])):
+        """Returns the forces in each of the actuators"""
+        #Applied wrench is applied by the end effector, not to it
+        #All inputs are in the base frame
+        J = self.jacob(pose)
+        acceleration_force = self.m * (acceleration - gravity)
+        angular_moment = pose[:3, :3] @ self.I @ pose[:3, :3] @ angular_acceleration
+        wrench = applied_wrench + np.concat((acceleration_force, angular_moment))
+        forces = J.T @ wrench
+        return forces

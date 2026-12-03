@@ -1,4 +1,5 @@
 import numpy as np
+from numpy.typing import NDArray
 from parallel_lib import utilities as util
 from parallel_lib import parallel_robot as prl
 
@@ -32,7 +33,7 @@ class StewartPlatform(prl.ParallelRobot):
         self.I, self.m = I, m
         super().__init__(joints)
 
-    def dynamics_base_frame(self, pose, applied_wrench = 0, acceleration = 0, angular_acceleration = 0, gravity = np.array([0, 0, -9.81])):
+    def dynamics(self, pose, applied_wrench = np.zeros(6), acceleration = np.zeros(3), angular_acceleration = np.zeros(3), gravity = np.array([0, 0, -9.81])):
         """Returns the forces in each of the actuators"""
         #Applied wrench is applied by the end effector, not to it
         #All inputs are in the base frame
@@ -40,5 +41,5 @@ class StewartPlatform(prl.ParallelRobot):
         acceleration_force = self.m * (acceleration - gravity)
         angular_moment = pose[:3, :3] @ self.I @ pose[:3, :3] @ angular_acceleration
         wrench = applied_wrench + np.concat((acceleration_force, angular_moment))
-        forces = Jinv.T @ wrench
+        forces = -Jinv.T @ wrench
         return forces

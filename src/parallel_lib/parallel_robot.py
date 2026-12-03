@@ -54,13 +54,26 @@ class ParallelRobot:
             jacobian[i,0:3] = f_xi
             jacobian[i,3:6] = np.cross(R_i @ p_i,f_xi)
             
-        return jacobian
+        return f_x, jacobian
 
     def forward_kinematics(self,lengths: list[float]) -> NDArray:
         len_des = lengths
+        error = 0.01
+        k = 1000
+        a = 1
         T = np.zeros(len(len_des))
-        jacobian = self.get_jacobian(T)
-        
+        while a > error or k < 1000:
+            f_x,jacobian = self.get_jacobian(T)
+            J_inv = np.linalg.inv(jacobian)
+            delta_x = -f_x @ J_inv
+            R = ut.rot_x(delta_x[3])@ut.rot_y(delta_x[4]) @ ut.rot_z(delta_x[5])
+            t = np.array[delta_x[0],delta_x[1],delta_x[2]]
+            T[0:3,0:3] = T[0:3,0:3]+ R
+            T[0:3,3] = T[0:3,3] + t
+            a = np.sqrt(np.transpose(f_x)@ f_x)
+            k+= 1
+        return T
+
         
         """
         T_end = bot.forward_kinematics(lengths)

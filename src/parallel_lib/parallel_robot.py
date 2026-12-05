@@ -58,8 +58,12 @@ class ParallelRobot:
         k = 0
         a = 1
         x_guess = np.zeros(6,)
+<<<<<<< HEAD
         x_guess[2] = 1
         fx = []
+=======
+        fx = np.zeros(6)
+>>>>>>> 5b5f9355a5a94b3806bbb4cf0bd1d831c6e9a06e
         T_cur = np.eye(4)
         len_cur = np.zeros(6,)
         while a > error and k < 1000:
@@ -75,6 +79,7 @@ class ParallelRobot:
                 len_cur[i] = np.sqrt(l_T @ l_i)
                 fx[i] = l_T @ l_i - len_des[i]**2
             jacobian = self.get_jacobian(T_cur)
+            print(jacobian)
             J_inv = np.linalg.inv(jacobian)
             delta_x = J_inv @ fx
             x_guess = x_guess - delta_x

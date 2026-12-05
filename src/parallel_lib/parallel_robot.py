@@ -59,19 +59,18 @@ class ParallelRobot:
         a = 1
         x_guess = np.zeros(6,)
         fx = []
-        T_cur = np.zeros((6,6))
+        T_cur = np.eye(4)
         len_cur = np.zeros(6,)
-        len
         while a > error and k < 1000:
-            t = np.array[x_guess[0],x_guess[1],x_guess[2]]
-            R = ut.rotx[x_guess[3]] @ ut.roty[x_guess[4]] @ ut.rotz[x_guess[5]]
+            t = np.array([x_guess[0],x_guess[1],x_guess[2]])
+            R = ut.rotx(x_guess[3]) @ ut.roty(x_guess[4]) @ ut.rotz(x_guess[5])
             T_cur[0:3,0:3] = R
             T_cur[:3,3] = t
             for i in range(self.n):
                 b_i = self.actuators[i][0][:3]
                 p_i = self.actuators[i][1][:3]
                 l_i = t+ R@p_i - b_i
-                l_T = np.tranpose(l_i)
+                l_T = l_i.T
                 len_cur[i] = np.sqrt(l_T @ l_i)
                 fx[i] = l_T @ l_i - len_des[i]**2
             jacobian = self.get_jacobian(T_cur)

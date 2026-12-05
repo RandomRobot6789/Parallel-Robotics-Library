@@ -51,7 +51,7 @@ class ParallelRobot:
             jacobian[i,:3] = f_xi
             jacobian[i,3:] = np.cross(R @ p_i, f_xi)
             
-        return f_xi, jacobian
+        return jacobian
 
     def forward_kinematics(self,lengths: list[float]) -> NDArray:
         len_des = lengths

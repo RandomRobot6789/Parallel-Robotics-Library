@@ -36,4 +36,5 @@ class Visualization:
             line = pv.Line(base_vertices[i], end_vertices[i])
             self.actuator_actors[i].mapper.dataset.copy_from(line.tube(radius = 0.06))
         self.pl.update()
-
+    def add_points(self, position_list):
+        self.pl.add_points(position_list)

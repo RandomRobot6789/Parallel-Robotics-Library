@@ -1,7 +1,7 @@
 import numpy as np
 from numpy.typing import NDArray
 from typing import Callable, Iterable
-import utilities as ut
+import parallel_lib.utilities as ut
 
 class ParallelRobot:
     def __init__(self, actuators: list[list[list[float]]]):
@@ -52,24 +52,35 @@ class ParallelRobot:
             jacobian[i,3:] = np.cross(R @ p_i, f_xi)
             
         return jacobian
-
     def forward_kinematics(self,lengths: list[float]) -> NDArray:
         len_des = lengths
         error = 0.01
-        k = 1000
+        k = 0
         a = 1
-        T = np.zeros(len(len_des))
+        x_guess = np.zeros(6,)
+        fx = []
+        T_cur = np.zeros((6,6))
+        len_cur = np.zeros(6,)
+        len
         while a > error or k < 1000:
-            f_x,jacobian = self.get_jacobian(T)
+            t = np.array[x_guess[0],x_guess[1],x_guess[2]]
+            R = ut.rotx[x_guess[3]] @ ut.roty[x_guess[4]] @ ut.rotz[x_guess[5]]
+            T_cur[0:3,0:3] = R
+            T_cur[:3,3] = t
+            for i in range(self.n):
+                b_i = self.actuators[i][0][:3]
+                p_i = self.actuators[i][1][:3]
+                l_i = t+ R@p_i - b_i
+                l_T = np.tranpose(l_i)
+                len_cur[i] = np.sqrt(l_T @ l_i)
+                fx[i] = l_T @ l_i - len_des[i]**2
+            jacobian = self.get_jacobian(T_cur)
             J_inv = np.linalg.inv(jacobian)
-            delta_x = -f_x @ J_inv
-            R = ut.rot_x(delta_x[3])@ut.rot_y(delta_x[4]) @ ut.rot_z(delta_x[5])
-            t = np.array[delta_x[0],delta_x[1],delta_x[2]]
-            T[0:3,0:3] = T[0:3,0:3]+ R
-            T[0:3,3] = T[0:3,3] + t
-            a = np.sqrt(np.transpose(f_x)@ f_x)
+            delta_x = J_inv @ fx
+            x_guess = x_guess - delta_x
+            a = np.linalg.norm(len_des-len_cur)
             k+= 1
-        return T
+        return T_cur
 
         
         """
@@ -84,3 +95,4 @@ class ParallelRobot:
         """
 
         return
+    

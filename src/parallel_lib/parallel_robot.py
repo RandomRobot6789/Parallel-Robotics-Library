@@ -58,6 +58,7 @@ class ParallelRobot:
         k = 0
         a = 1
         x_guess = np.zeros(6,)
+        x_guess[2] = 1
         fx = []
         T_cur = np.eye(4)
         len_cur = np.zeros(6,)

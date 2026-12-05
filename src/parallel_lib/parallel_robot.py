@@ -62,7 +62,7 @@ class ParallelRobot:
         T_cur = np.zeros((6,6))
         len_cur = np.zeros(6,)
         len
-        while a > error or k < 1000:
+        while a > error and k < 1000:
             t = np.array[x_guess[0],x_guess[1],x_guess[2]]
             R = ut.rotx[x_guess[3]] @ ut.roty[x_guess[4]] @ ut.rotz[x_guess[5]]
             T_cur[0:3,0:3] = R

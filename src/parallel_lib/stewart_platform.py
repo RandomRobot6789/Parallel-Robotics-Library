@@ -30,7 +30,6 @@ class StewartPlatform(prl.ParallelRobot):
                 [rbase * np.cos(base_angles[joint_no]), rbase * np.sin(base_angles[joint_no]), 0, 1], 
                 [rend * np.cos(end_angles[joint_no]), rend * np.sin(end_angles[joint_no]), 0, 1],
             ))
-        self.I, self.m = I, m
-        super().__init__(joints)
+        super().__init__(joints, I, m)
 
 

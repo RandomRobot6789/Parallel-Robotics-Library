@@ -4,7 +4,7 @@ from typing import Callable, Iterable
 import parallel_lib.utilities as ut
 
 class ParallelRobot:
-    def __init__(self, actuators: list[list[list[float]]]):
+    def __init__(self, actuators: list[list[list[float]]], I: NDArray, m: float):
         """
         bot = ParallelRobot(cables)
 
@@ -16,6 +16,7 @@ class ParallelRobot:
         """
         self.n = len(actuators)
         self.actuators = actuators
+        self.I, self.m = I, m
 
 
     def inverse_kinematics(self, T: NDArray) -> list[float]:

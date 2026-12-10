@@ -54,7 +54,7 @@ class ParallelRobot:
             
         return jacobian
     
-    def forward_kinematics(self,lengths: list[float]) -> NDArray:
+    def forward_kinematics(self, lengths: list[float], allowable_error: float = 0.01, initial_pose_estimate = np.array([0, 0, 1, 0, 0, 0])) -> NDArray:
         """
         T_end = bot.forward_kinematics(lengths)
 
@@ -62,19 +62,18 @@ class ParallelRobot:
         actuator lengths.
 
         :param list[float] lengths: list or iterable of floats which represent the actuator lengths.
+        :param initial_pose_estimate: list of coordinates and euler angles defining the initial pose estimate
 
         :return T: the 4 x 4 homogeneous transform between the specified frames.
         """
         len_des = lengths
-        error = 0.01
-        k = 0
-        a = 1
-        x_guess = np.zeros(6,)
-        x_guess[2] = 1
+        iterations = 0
+        error = 1
+        x_guess = initial_pose_estimate
         fx = np.zeros(6)
         T_cur = np.eye(4)
         len_cur = np.zeros(6,)
-        while a > error and k < 1000:
+        while error > allowable_error and iterations < 1000:
             t = np.array([x_guess[0],x_guess[1],x_guess[2]])
             R = ut.rotx(x_guess[3]) @ ut.roty(x_guess[4]) @ ut.rotz(x_guess[5])
             T_cur[0:3,0:3] = R
@@ -91,8 +90,8 @@ class ParallelRobot:
             J_inv = np.linalg.inv(jacobian)
             delta_x = J_inv @ fx
             x_guess = x_guess - 0.1 * delta_x
-            a = np.linalg.norm(len_des-len_cur)
-            k+= 1
+            error = np.linalg.norm(len_des-len_cur)
+            iterations+= 1
         return T_cur
 
     def dynamics(self, pose, applied_wrench = np.zeros(6), acceleration = np.zeros(3), angular_velocity = np.zeros(3), angular_acceleration = np.zeros(3), gravity = np.array([0, 0, -9.81])):

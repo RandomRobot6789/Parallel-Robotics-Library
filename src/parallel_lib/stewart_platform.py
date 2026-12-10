@@ -30,16 +30,6 @@ class StewartPlatform(prl.ParallelRobot):
                 [rbase * np.cos(base_angles[joint_no]), rbase * np.sin(base_angles[joint_no]), 0, 1], 
                 [rend * np.cos(end_angles[joint_no]), rend * np.sin(end_angles[joint_no]), 0, 1],
             ))
-        self.I, self.m = I, m
-        super().__init__(joints)
+        super().__init__(joints, I, m)
 
-    def dynamics(self, pose, applied_wrench = np.zeros(6), acceleration = np.zeros(3), angular_velocity = np.zeros(3), angular_acceleration = np.zeros(3), gravity = np.array([0, 0, -9.81])):
-        """Returns the forces in each of the actuators"""
-        #Applied wrench is applied by the end effector, not to it
-        #All inputs are in the base frame
-        Jinv = np.linalg.inv(self.get_jacobian(pose))
-        acceleration_force = self.m * (acceleration - gravity)
-        angular_moment = pose[:3, :3] @ self.I @ pose[:3, :3].T @ angular_acceleration + np.cross(angular_velocity, self.I @ angular_velocity)
-        wrench = applied_wrench + np.concat((acceleration_force, angular_moment))
-        forces = -Jinv.T @ wrench
-        return forces
+

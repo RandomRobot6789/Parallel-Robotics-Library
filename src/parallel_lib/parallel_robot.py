@@ -113,6 +113,9 @@ class ParallelRobot:
         we have a reasonable lower bound on the joint velocities even if the jacobian becomes poorly conditioned.
         The forces in the actuators might get large, but we won't encounter the instabilities we would
         in serial robotics if we do a simple interpolation and slerp in orientation space.
+
+        Does not take accelerations or forces into account, so either may be very large.
+        To start from rest and smoothly accelerate, you'll need a more complicated algorithm.
         """
 
         start_R = start_T[:3, :3]

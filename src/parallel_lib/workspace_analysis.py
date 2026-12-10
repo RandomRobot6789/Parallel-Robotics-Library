@@ -9,13 +9,13 @@ class StPl_with_Joint_Limits(stew.StewartPlatform):
         super().__init__(rbase, thetabase, rend, thetaend, I, m)
         self.joint_limits = joint_limits
 
-    def workspace_zero_orientation(self, envelope: list[tuple[float, float]], npoints = 100) -> NDArray:
+    def workspace_fixed_orientation(self, envelope: list[tuple[float, float]], npoints = 100, R = np.eye(3)) -> NDArray:
         x, y, z = envelope
         workspace = []
         for ix in np.linspace(x[0], x[1], npoints):
             for iy in np.linspace(y[0], y[1], npoints):
                 for iz in np.linspace(z[0], z[1], npoints):
-                    T = parallel_lib.utilities.se3(p = np.array([ix, iy, iz]))
+                    T = parallel_lib.utilities.se3(R=R, p = np.array([ix, iy, iz]))
                     joint_positions = self.inverse_kinematics(T)
                     is_in_workspace = True
                     for joint_no in range(self.n):

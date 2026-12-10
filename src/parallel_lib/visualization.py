@@ -1,9 +1,9 @@
 import numpy as np
 import pyvista as pv
-from parallel_lib import parallel_robot
+# from parallel_lib import parallel_robot
 
 class Visualization:
-    def __init__(self, robot: parallel_robot.ParallelRobot, T):
+    def __init__(self, robot, T):
         self.robot = robot
         base_vertices = np.array([robot.actuators[i][0][:3] for i in range(robot.n)])
         end_vertices = np.array([(T @ robot.actuators[i][1])[:3] for i in range(robot.n)])
@@ -38,3 +38,18 @@ class Visualization:
         self.pl.update()
     def add_points(self, position_list):
         self.pl.add_points(position_list)
+    def add_robot(self, robot, T):
+        base_vertices = np.array([robot.actuators[i][0][:3] for i in range(robot.n)])
+        end_vertices = np.array([(T @ robot.actuators[i][1])[:3] for i in range(robot.n)])
+        face = np.array([[6, 0, 1, 2, 3, 4, 5]])
+
+        surface_base = pv.PolyData(base_vertices, face)
+        surface_end = pv.PolyData(end_vertices, face)
+
+        self.base_actor = self.pl.add_mesh(surface_base)
+        self.end_actor = self.pl.add_mesh(surface_end)
+
+        self.actuator_actors = []
+        for i in range(robot.n):   
+            line = pv.Line(base_vertices[i], end_vertices[i])
+            self.actuator_actors.append(self.pl.add_mesh(line.tube(radius = 0.06), scalars = None, color='gray'))

@@ -1,7 +1,7 @@
 """
 Contains code to describe SO(3) and SE(3)
 
-Copied from HW 04, "transforms.py".
+Copied from HW 04, "transforms.py", with additions
 """
 
 import numpy as np
@@ -245,3 +245,33 @@ def euler2R(th1: float, th2: float, th3: float, order: str = "xyz") -> NDArray:
 
     return R1@R2@R3
 
+
+def quat_inverse(quaternion):
+    """
+    returns the inverse of q: [nu, ex, ey, ez ]. This is just the conjugate.
+    """
+    return [quaternion[0], -quaternion[1], -quaternion[2], -quaternion[3]]
+def quat_multiply(q1, q2):
+    """
+    Composes two quaternions with each other.
+    """
+    qout = np.zeros(4)
+    #Probably a better way of doing this, but here it is
+    qout[0] = q1[0] * q2[0] - q1[1] * q2[1] - q1[2] * q2[2] - q1[3] * q2[3]
+    qout[1] = q1[0] * q2[1] + q1[1] * q2[0] + q1[2] * q2[3] - q1[3] * q2[2]
+    qout[2] = q1[0] * q2[2] + q1[2] * q2[0] + q1[3] * q2[1] - q1[1] * q2[3]
+    qout[3] = q1[0] * q2[3] + q1[3] * q2[0] + q1[1] * q2[2] - q1[2] * q2[1]
+    return qout
+def slerp(start, end, fraction):
+    """Interpolates between two quaternions"""
+    #Take the shorter path:
+    if (np.dot(start, end) < 0):
+        end = -end
+    q = quat_multiply(end, quat_inverse(start))
+    sin_theta_over_two = np.sqrt(np.dot(q[1:], q[1:]))
+    u = q[1:] / sin_theta_over_two
+    theta_over_two = np.atan2(sin_theta_over_two, q[0])
+    cos = np.cos(fraction * theta_over_two)
+    sin = np.sin(fraction * theta_over_two)
+    qt = np.array([cos, sin * u[0], sin * u[1], sin * u[2]])
+    return quat_multiply(qt, start)

@@ -37,7 +37,7 @@ class ParallelRobot:
         return lengths
 
     def get_jacobian(self, T: NDArray) -> NDArray:
-
+        """Returns the jacobian at the given pose. This jacobian is the inverse of the jacobian from serial robotics."""
         lengths = self.inverse_kinematics(T)
         jacobian = np.zeros((self.n, self.n))
         R = T[0:3,0:3]
@@ -52,7 +52,18 @@ class ParallelRobot:
             jacobian[i,3:] = np.cross(R @ p_i, f_xi)
             
         return jacobian
+    
     def forward_kinematics(self,lengths: list[float]) -> NDArray:
+        """
+        T_end = bot.forward_kinematics(lengths)
+
+        Returns the transform from the base frame to the end frame given a set of
+        actuator lengths.
+
+        :param list[float] lengths: list or iterable of floats which represent the actuator lengths.
+
+        :return T: the 4 x 4 homogeneous transform between the specified frames.
+        """
         len_des = lengths
         error = 0.01
         k = 0
@@ -83,17 +94,26 @@ class ParallelRobot:
             k+= 1
         return T_cur
 
+    def path_plan(self, start_T: NDArray, end_T: NDArray, t_range: tuple[float, float]) -> Callable[[float], NDArray]:
+        """
+        Creates a smooth path between two poses by interpolating in orientation space.
+        Because the joint velocities can be calculated by multiplying the twist by the jacobian,
+        we have a reasonable lower bound on the joint velocities even if the jacobian becomes poorly conditioned.
+        The forces in the actuators might get large, but we won't encounter the instabilities we would
+        in serial robotics if we do a simple interpolation and slerp in orientation space."""
+
+        start_R = start_T[:3, :3]
+        end_R = end_T[:3, :3]
+        start_q = ut.R2quat(start_R)
+        end_q = ut.R2quat(end_R)
+        start_t = start_T[:3, 3]
+        end_t = end_T[:3, 3]
+        def interpolate(time: float):
+            start, end = t_range
+            time_fraction = (time - start) / (end - start)
+            intermediate_q = ut.slerp(start_q, end_q, time_fraction)
+            intermediate_R = ut.quat2R(intermediate_q)
+            intermediate_t = start_t + (end_t - start_t) * time_fraction
+            return ut.se3(R=intermediate_R, p=intermediate_t)
+        return interpolate
         
-        """
-        T_end = bot.forward_kinematics(lengths)
-
-        Returns the transform from the base frame to the end frame given a set of
-        actuator lengths.
-
-        :param list[float] lengths: list or iterable of floats which represent the actuator lengths.
-
-        :return T: the 4 x 4 homogeneous transform between the specified frames.
-        """
-
-        return
-    

@@ -94,13 +94,25 @@ class ParallelRobot:
             k+= 1
         return T_cur
 
+    def dynamics(self, pose, applied_wrench = np.zeros(6), acceleration = np.zeros(3), angular_velocity = np.zeros(3), angular_acceleration = np.zeros(3), gravity = np.array([0, 0, -9.81])):
+        """Returns the forces in each of the actuators"""
+        #Applied wrench is applied by the end effector, not to it
+        #All inputs are in the base frame
+        Jinv = np.linalg.inv(self.get_jacobian(pose))
+        acceleration_force = self.m * (acceleration - gravity)
+        angular_moment = pose[:3, :3] @ self.I @ pose[:3, :3].T @ angular_acceleration + np.cross(angular_velocity, self.I @ angular_velocity)
+        wrench = applied_wrench + np.concat((acceleration_force, angular_moment))
+        forces = -Jinv.T @ wrench
+        return forces
+
     def path_plan(self, start_T: NDArray, end_T: NDArray, t_range: tuple[float, float]) -> Callable[[float], NDArray]:
         """
         Creates a smooth path between two poses by interpolating in orientation space.
         Because the joint velocities can be calculated by multiplying the twist by the jacobian,
         we have a reasonable lower bound on the joint velocities even if the jacobian becomes poorly conditioned.
         The forces in the actuators might get large, but we won't encounter the instabilities we would
-        in serial robotics if we do a simple interpolation and slerp in orientation space."""
+        in serial robotics if we do a simple interpolation and slerp in orientation space.
+        """
 
         start_R = start_T[:3, :3]
         end_R = end_T[:3, :3]
@@ -116,4 +128,5 @@ class ParallelRobot:
             intermediate_t = start_t + (end_t - start_t) * time_fraction
             return ut.se3(R=intermediate_R, p=intermediate_t)
         return interpolate
-        
+
+    

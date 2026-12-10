@@ -28,13 +28,13 @@ workspace = robot.workspace_zero_orientation(
 
 T = parallel_lib.utilities.se3(p = np.array([0, 0, 1]))
 visualization = viz.Visualization(robot, T)
-visualization.add_points(workspace)
-while True:
-    visualization.pl.update()
-# n=0
-# while visualization.pl.render_window is not None:
-#     T = parallel_lib.utilities.se3(parallel_lib.utilities.rotz(0.01 * n), np.array([1, 0, 2]))
-#     visualization.reposition(T)
-#     n+=1
+#visualization.add_points(workspace)
+#while True:
+#    visualization.pl.update()
+n=0
+while visualization.pl.render_window is not None:
+    T = parallel_lib.utilities.se3(parallel_lib.utilities.rotz(0.01 * n), np.array([1, 0, 2]))
+    visualization.reposition(T)
+    n+=1
 
 

@@ -16,7 +16,7 @@ def rot2(theta: float) -> NDArray:
     :param float theta: angle of rotation (rad)
     :return R: 2x2 numpy array representing rotation in 2D by theta
     """
-    # TODO: Implement the 2D SO(2) rotation matrix.
+    # : Implement the 2D SO(2) rotation matrix.
     # HW02 student task
 
     return np.array([[cos(theta), -sin(theta)], [sin(theta), cos(theta)]])
@@ -30,7 +30,7 @@ def rotx(theta: float) -> NDArray:
     :param float theta: angle of rotation (rad)
     :return R: 3x3 numpy array representing rotation about x-axis by amount theta
     """
-    # TODO: Implement the 3D rotation matrix about the x-axis.
+    # : Implement the 3D rotation matrix about the x-axis.
     # HW02 student task
 
     return np.array([[1, 0, 0], [0, cos(theta), -sin(theta)], [0, sin(theta), cos(theta)]])
@@ -43,7 +43,7 @@ def roty(theta: float) -> NDArray:
     :param float theta: angle of rotation (rad)
     :return R: 3x3 numpy array representing rotation about y-axis by amount theta
     """
-    # TODO: Implement the 3D rotation matrix about the y-axis.
+    # : Implement the 3D rotation matrix about the y-axis.
     # HW02 student task
 
     return np.array([[cos(theta), 0, sin(theta)], [0, 1, 0], [-sin(theta), 0, cos(theta)]])
@@ -56,7 +56,7 @@ def rotz(theta: float) -> NDArray:
     :param float theta: angle of rotation (rad)
     :return R: 3x3 numpy array representing rotation about z-axis by amount theta
     """
-    # TODO: Implement the 3D rotation matrix about the z-axis.
+    # : Implement the 3D rotation matrix about the z-axis.
     # HW02 student task
 
     return np.array([[cos(theta), -sin(theta), 0], [sin(theta), cos(theta), 0], [0, 0, 1]])
@@ -103,7 +103,7 @@ def inv(T: NDArray) -> NDArray:
     :return T_inv: 4x4 numpy array that is the inverse to T so that T @ T_inv = I
     """
 
-    # TODO: Implement the inverse of a 4x4 homogeneous transform.
+    # : Implement the inverse of a 4x4 homogeneous transform.
     # HW03 student task
 
     R = T[:3, :3]
